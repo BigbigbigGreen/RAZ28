@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小猫小狗的后院 - 英语魔法版</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f8ff;
+            font-family: "Comic Sans MS", "Microsoft YaHei", sans-serif; /* 字体更卡通一点 */
+            overflow: auto; 
+        }
+
+        /* 魔法故事按钮样式 */
+        .magic-btn-container {
+            margin-bottom: 20px;
+            z-index: 100;
+        }
+
+        .magic-btn {
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid #fff;
+        }
+
+        .magic-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .magic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        /* 字幕显示区域 */
+        .subtitle-box {
+            margin-top: 15px;
+            min-height: 30px;
+            font-size: 20px;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .game-stage {
+            position: relative;
+            width: fit-content; 
+            min-width: 300px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border-radius: 15px;
+            overflow: hidden; 
+            background-color: #e0e0e0;
+            line-height: 0;
+            user-select: none; 
+        }
+
+        .background-img {
+            width: auto; 
+            height: auto;
+            max-width: 100%; 
+            display: block;
+            pointer-events: none;
+        }
+
+        /* 元素通用样式 */
+        .element, .animal {
+            position: absolute;
+            transform-origin: center center;
+            /* 修改：所有元素现在都允许点击 */
+            cursor: pointer; 
+            pointer-events: auto; 
+            transition: filter 0.2s, transform 0.1s;
+        }
+
+        /* 点击或悬停时的反馈效果 */
+        .element:hover, .animal:hover {
+            filter: brightness(1.2) drop-shadow(0 0 5px gold);
+            z-index: 20; /* 悬停时层级提高 */
+        }
+        
+        .element:active, .animal:active {
+            transform: scale(0.95) !important; /* 点击时轻微缩小 */
+        }
+
+        /* --- 元素位置与大小定义 --- */
+        
+        /* 1. 云朵 */
+        .cloud-pos { 
+            width: 18%; 
+            top: 6.3%; 
+            left: 24.2%; 
+            transform: rotate(0deg) scale(3.07); 
+            opacity: 0.95; 
+            z-index: 2; 
+        }
+        
+        /* 2. 树 */
+        .tree-pos { 
+            width: 45%; 
+            top: 6.3%; 
+            left: 51.7%; 
+            transform: rotate(0deg) scale(1.03); 
+            z-index: 4; 
+        }
+        
+        /* 3. 小鸟 */
+        .bird-pos { 
+            width: 9%; 
+            top: 28.3%; 
+            left: 84.1%; 
+            transform: rotate(0deg) scale(1.91); 
+            z-index: 5; 
+        }
+        
+        /* 4. 花丛 */
+        .flowers-pos { 
+            width: 32%; 
+            top: 71.4%; 
+            left: 7.8%; 
+            transform: rotate(0deg) scale(1.48); 
+            z-index: 8; 
+        }
+        
+        /* 5. 秋千 */
+        .swing-pos { 
+            width: 18%; 
+            top: 36.5%; 
+            left: 15.2%; 
+            transform: rotate(0deg) scale(2.24); 
+            z-index: 7; 
+        }
+        
+        /* 6. 蜜蜂 */
+        .bee-pos { 
+            width: 5%; 
+            top: 56.7%; 
+            left: 23.1%; 
+            transform: rotate(-15deg); 
+            z-index: 9; 
+        }
+        
+        /* 7. 水管 */
+        .hose-pos { 
+            width: 18%; 
+            top: 76.0%; 
+            left: 66.8%; 
+            transform: rotate(0deg) scale(2.71); 
+            z-index: 7; 
+        }
+        
+        /* 8. 球 */
+        .ball-pos { 
+            width: 7%; 
+            top: 59.2%; 
+            left: 81.0%; 
+            transform: rotate(0deg) scale(1.23); 
+            z-index: 6; 
+        }
+        
+        /* 9. 叶子1 */
+        .leaf-pos-1 { 
+            width: 3%; 
+            top: 48.5%; 
+            left: 82.1%; 
+            transform: rotate(30deg) scale(2.35); 
+            z-index: 5;
+        }
+        
+        /* 10. 叶子2 */
+        .leaf-pos-2 { 
+            width: 4%; 
+            top: 38.3%; 
+            left: 87.9%; 
+            transform: rotate(-15deg) scale(1.99); 
+            z-index: 5;
+        }
+        
+        /* 11. 叶子3 */
+        .leaf-pos-3 { 
+            width: 3%; 
+            top: 46.8%; 
+            left: 90.0%; 
+            transform: rotate(45deg); 
+            z-index: 5;
+        }
+        
+        /* 12. 小猫 */
+        .cat-pos { 
+            width: 13%; 
+            top: 15.2%; 
+            left: 6.9%; 
+            transform: rotate(1deg) scale(0.87); 
+            z-index: 10;
+        }
+        
+        /* 13. 小狗 */
+        .dog-pos { 
+            width: 25%; 
+            top: 51.2%; 
+            left: 50.3%; 
+            transform: rotate(0deg) scale(1.14); 
+            z-index: 6; 
+        }
+
+        .hint {
+            position: absolute;
+            bottom: 10px; width: 100%; text-align: center;
+            color: rgba(255, 255, 255, 0.9); font-size: 16px; font-weight: bold;
+            pointer-events: none; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="magic-btn-container">
+        <button class="magic-btn" onclick="playMagicStory()">✨ Magic Story  ✨</button>
+    </div>
+
+    <div class="game-stage" id="stage">
+        <!-- 背景 -->
+<img src="./images/backyard.jpg" 
+     alt="后院背景" 
+     class="background-img"
+     onerror="this.src='https://placehold.co/800x600/87CEEB/FFF?text=Backyard+Background'">
+
+        <!-- 元素：移除了原有的 onclick，改用统一的 JS 处理，onerror 保持原样以显示占位符 -->
+   <img src="./images/flowers.png" id="flowers-pos" class="element flowers-pos" onclick="playWord('Flowers')" onerror="this.src='https://placehold.co/150x50/pink/FFF?text=Flowers'">
+
+<img src="./images/cloud.png" id="cloud-pos" class="element cloud-pos" onclick="playWord('Cloud')" onerror="this.src='https://placehold.co/100x50/white/CCC?text=Cloud'">
+
+<img src="./images/tree.png" id="tree-pos" class="element tree-pos" onclick="playWord('Tree')" onerror="this.src='https://placehold.co/100x200/green/FFF?text=Tree'">
+
+<img src="./images/bird.png" id="bird-pos" class="element bird-pos" onclick="playWord('Bird')" onerror="this.src='https://placehold.co/50x50/red/FFF?text=Bird'">
+
+<img src="./images/flowers.png" id="flowers-pos" class="element flowers-pos" onclick="playWord('Flowers')" onerror="this.src='https://placehold.co/150x50/pink/FFF?text=Flowers'">
+
+<img src="./images/swing.png" id="swing-pos" class="element swing-pos" onclick="playWord('Swing')" onerror="this.src='https://placehold.co/100x100/brown/FFF?text=Swing'">
+
+<img src="./images/bee.png" id="bee-pos" class="element bee-pos" onclick="playWord('Bee')" onerror="this.src='https://placehold.co/30x30/yellow/000?text=Bee'">
+
+<img src="./images/hose.png" id="hose-pos" class="element hose-pos" onclick="playWord('Hose')" onerror="this.src='https://placehold.co/80x80/grey/FFF?text=Hose'">
+
+<img src="./images/ball.png" id="ball-pos" class="element ball-pos" onclick="playWord('Ball')" onerror="this.src='https://placehold.co/40x40/red/FFF?text=Ball'">
+
+<img src="./images/leaf.png" id="leaf-pos-1" class="element leaf-pos-1" onclick="playWord('Leaf')" onerror="this.src='https://placehold.co/20x20/green/FFF?text=Leaf'">
+<img src="./images/leaf.png" id="leaf-pos-2" class="element leaf-pos-2" onclick="playWord('Leaf')" onerror="this.src='https://placehold.co/20x20/green/FFF?text=Leaf'">
+<img src="./images/leaf.png" id="leaf-pos-3" class="element leaf-pos-3" onclick="playWord('Leaf')" onerror="this.src='https://placehold.co/20x20/green/FFF?text=Leaf'">
+
+<img src="./images/cat.png" id="cat-pos" class="animal cat-pos" onclick="playWord('Cat')" onerror="this.src='https://placehold.co/150x150/orange/white?text=Cat'">
+
+<img src="./images/dog.png" id="dog-pos" class="animal dog-pos" onclick="playWord('Dog')" onerror="this.src='https://placehold.co/200x200/black/white?text=Dog'">
+
+
+    </div>
+
+    <!-- 字幕显示 -->
+    <div class="subtitle-box" id="subtitle">Dog</div>
+
+    <script>
+        // 核心语音合成功能
+        const synth = window.speechSynthesis;
+
+        function speakText(text) {
+            // 如果正在说话，先停止
+            if (synth.speaking) {
+                synth.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US'; // 设置为美式英语
+            utterance.rate = 0.9;     // 语速稍慢，适合学习
+            utterance.pitch = 1.1;    // 音调稍高，更生动
+
+            // 显示字幕
+            document.getElementById('subtitle').innerText = text;
+
+            synth.speak(utterance);
+        }
+
+        // 1. 点击单个元素朗读单词
+        function playWord(word) {
+            speakText(word);
+        }
+
+        // 2. 魔法故事库 (20个不同的句子，每个句子至少包含两个元素)
+        const magicStories = [
+            "The dog is running after the ball.",
+            "The cat is sleeping under the tree.",
+            "The bird is singing on the swing.",
+            "The bee is flying over the flowers.",
+            "The cat sees a bird in the tree.",
+            "The dog plays near the hose.",
+            "The cloud is white above the tree.",
+            "The leaf falls on the flowers.",
+            "The bird flies from the swing to the tree.",
+            "The cat and the dog are best friends.",
+            "The bee lands on the red ball.",
+            "The dog sits next to the flowers.",
+            "The cat jumps over the hose.",
+            "The bird watches the dog play.",
+            "A green leaf is on the swing.",
+            "The bee buzzes around the tree.",
+            "The cat is hiding behind the flowers.",
+            "The dog looks at the cloud.",
+            "The ball rolls near the hose.",
+            "The bird and the bee are in the sky."
+        ];
+
+        // 随机播放一个故事
+        function playMagicStory() {
+            const randomIndex = Math.floor(Math.random() * magicStories.length);
+            const story = magicStories[randomIndex];
+            speakText(story);
+        }
+    </script>
+
+
+</body></html>
